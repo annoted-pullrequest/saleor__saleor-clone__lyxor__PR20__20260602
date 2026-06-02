@@ -24,7 +24,7 @@ from ..app.types import App
 from ..channel.dataloaders.by_self import ChannelByIdLoader
 from ..core.connection import CountableConnection
 from ..core.context import ChannelContext, get_database_connection_name
-from ..core.descriptions import DEFAULT_DEPRECATION_REASON
+from ..core.descriptions import ADDED_IN_322, DEFAULT_DEPRECATION_REASON
 from ..core.doc_category import DOC_CATEGORY_GIFT_CARDS
 from ..core.fields import PermissionsField
 from ..core.scalars import Date, DateTime
@@ -239,6 +239,74 @@ class GiftCardTag(ModelObjectType[models.GiftCardTag]):
         description = "The gift card tag."
         model = models.GiftCardTag
         interfaces = [graphene.relay.Node]
+
+
+class GiftCardSummary(BaseObjectType):
+    currency = graphene.String(
+        description="Currency used for summary monetary values." + ADDED_IN_322,
+        required=True,
+    )
+    total_count = graphene.Int(
+        description="Total number of gift cards included in the summary."
+        + ADDED_IN_322,
+        required=True,
+    )
+    active_count = graphene.Int(
+        description="Number of active gift cards included in the summary."
+        + ADDED_IN_322,
+        required=True,
+    )
+    inactive_count = graphene.Int(
+        description="Number of inactive gift cards included in the summary."
+        + ADDED_IN_322,
+        required=True,
+    )
+    expired_count = graphene.Int(
+        description="Number of expired gift cards included in the summary."
+        + ADDED_IN_322,
+        required=True,
+    )
+    used_count = graphene.Int(
+        description="Number of gift cards that were assigned to a user."
+        + ADDED_IN_322,
+        required=True,
+    )
+    low_balance_count = graphene.Int(
+        description=(
+            "Number of gift cards whose current balance is at or below "
+            "the configured threshold."
+        )
+        + ADDED_IN_322,
+        required=True,
+    )
+    tagged_count = graphene.Int(
+        description="Number of tag assignments on gift cards in the summary."
+        + ADDED_IN_322,
+        required=True,
+    )
+    total_initial_balance = graphene.Field(
+        Money,
+        description="Combined initial balance for gift cards in the summary."
+        + ADDED_IN_322,
+    )
+    total_current_balance = graphene.Field(
+        Money,
+        description="Combined current balance for gift cards in the summary."
+        + ADDED_IN_322,
+    )
+    redeemed_balance = graphene.Field(
+        Money,
+        description="Combined redeemed balance for gift cards in the summary."
+        + ADDED_IN_322,
+    )
+    average_current_balance = graphene.Field(
+        Money,
+        description="Average current balance for gift cards in the summary."
+        + ADDED_IN_322,
+    )
+
+    class Meta:
+        doc_category = DOC_CATEGORY_GIFT_CARDS
 
 
 class GiftCard(ModelObjectType[models.GiftCard]):

@@ -1057,6 +1057,22 @@ type Query {
   giftCardCurrencies: [String!]! @doc(category: "Gift cards")
 
   """
+  Summary of gift card balances and statuses.
+  
+  Added in Saleor 3.22.
+  
+  Requires one of the following permissions: MANAGE_GIFT_CARD.
+  """
+  giftCardSummary(
+    """
+    Filtering options for gift card summary.
+    
+    Added in Saleor 3.22.
+    """
+    filter: GiftCardSummaryFilterInput
+  ): GiftCardSummary! @doc(category: "Gift cards")
+
+  """
   List of gift card tags.
   
   Requires one of the following permissions: MANAGE_GIFT_CARD.
@@ -11486,6 +11502,115 @@ type GiftCardEventBalance @doc(category: "Gift cards") {
 input GiftCardEventFilterInput @doc(category: "Gift cards") {
   type: GiftCardEventsEnum
   orders: [ID!]
+}
+
+type GiftCardSummary @doc(category: "Gift cards") {
+  """
+  Currency used for summary monetary values.
+  
+  Added in Saleor 3.22.
+  """
+  currency: String!
+
+  """
+  Total number of gift cards included in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  totalCount: Int!
+
+  """
+  Number of active gift cards included in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  activeCount: Int!
+
+  """
+  Number of inactive gift cards included in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  inactiveCount: Int!
+
+  """
+  Number of expired gift cards included in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  expiredCount: Int!
+
+  """
+  Number of gift cards that were assigned to a user.
+  
+  Added in Saleor 3.22.
+  """
+  usedCount: Int!
+
+  """
+  Number of gift cards whose current balance is at or below the configured threshold.
+  
+  Added in Saleor 3.22.
+  """
+  lowBalanceCount: Int!
+
+  """
+  Number of tag assignments on gift cards in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  taggedCount: Int!
+
+  """
+  Combined initial balance for gift cards in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  totalInitialBalance: Money
+
+  """
+  Combined current balance for gift cards in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  totalCurrentBalance: Money
+
+  """
+  Combined redeemed balance for gift cards in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  redeemedBalance: Money
+
+  """
+  Average current balance for gift cards in the summary.
+  
+  Added in Saleor 3.22.
+  """
+  averageCurrentBalance: Money
+}
+
+input GiftCardSummaryFilterInput @doc(category: "Gift cards") {
+  """
+  Filter summary by gift card currency.
+  
+  Added in Saleor 3.22.
+  """
+  currency: String
+
+  """
+  Filter summary by gift card tag name.
+  
+  Added in Saleor 3.22.
+  """
+  tag: String
+
+  """
+  Amount used to calculate the low balance count.
+  
+  Added in Saleor 3.22.
+  """
+  lowBalanceThreshold: Decimal
 }
 
 """The gift card tag."""

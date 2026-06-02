@@ -7,6 +7,7 @@ from ...permission.enums import GiftcardPermissions
 from ..core import ResolveInfo
 from ..core.connection import create_connection_slice, filter_connection_queryset
 from ..core.context import get_database_connection_name
+from ..core.descriptions import ADDED_IN_322
 from ..core.doc_category import DOC_CATEGORY_GIFT_CARDS
 from ..core.fields import FilterConnectionField, PermissionsField
 from ..core.types import NonNullList
@@ -20,7 +21,11 @@ from .bulk_mutations import (
     GiftCardBulkDeactivate,
     GiftCardBulkDelete,
 )
-from .filters import GiftCardFilterInput, GiftCardTagFilterInput
+from .filters import (
+    GiftCardFilterInput,
+    GiftCardSummaryFilterInput,
+    GiftCardTagFilterInput,
+)
 from .mutations import (
     GiftCardActivate,
     GiftCardAddNote,
@@ -30,9 +35,19 @@ from .mutations import (
     GiftCardResend,
     GiftCardUpdate,
 )
-from .resolvers import resolve_gift_card, resolve_gift_card_tags, resolve_gift_cards
+from .resolvers import (
+    resolve_gift_card,
+    resolve_gift_card_summary,
+    resolve_gift_card_tags,
+    resolve_gift_cards,
+)
 from .sorters import GiftCardSortField, GiftCardSortingInput
-from .types import GiftCard, GiftCardCountableConnection, GiftCardTagCountableConnection
+from .types import (
+    GiftCard,
+    GiftCardCountableConnection,
+    GiftCardSummary,
+    GiftCardTagCountableConnection,
+)
 
 
 class GiftCardQueries(graphene.ObjectType):
@@ -64,6 +79,18 @@ class GiftCardQueries(graphene.ObjectType):
     gift_card_currencies = PermissionsField(
         NonNullList(graphene.String),
         description="List of gift card currencies.",
+        required=True,
+        permissions=[
+            GiftcardPermissions.MANAGE_GIFT_CARD,
+        ],
+        doc_category=DOC_CATEGORY_GIFT_CARDS,
+    )
+    gift_card_summary = PermissionsField(
+        GiftCardSummary,
+        filter=GiftCardSummaryFilterInput(
+            description="Filtering options for gift card summary." + ADDED_IN_322
+        ),
+        description="Summary of gift card balances and statuses." + ADDED_IN_322,
         required=True,
         permissions=[
             GiftcardPermissions.MANAGE_GIFT_CARD,
@@ -124,6 +151,10 @@ class GiftCardQueries(graphene.ObjectType):
                 get_database_connection_name(info.context)
             ).values_list("currency", flat=True)
         )
+
+    @staticmethod
+    def resolve_gift_card_summary(_root, info: ResolveInfo, /, **data):
+        return resolve_gift_card_summary(info, data.get("filter"))
 
     @staticmethod
     def resolve_gift_card_tags(_root, info: ResolveInfo, **data):

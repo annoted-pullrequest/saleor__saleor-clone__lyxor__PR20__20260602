@@ -9,6 +9,7 @@ from ...account import models as account_models
 from ...giftcard import models
 from ...order import models as order_models
 from ...product import models as product_models
+from ..core.descriptions import ADDED_IN_322
 from ..core.doc_category import DOC_CATEGORY_GIFT_CARDS
 from ..core.filters import (
     FilterInputObjectType,
@@ -131,6 +132,36 @@ class GiftCardFilterInput(FilterInputObjectType):
     class Meta:
         doc_category = DOC_CATEGORY_GIFT_CARDS
         filterset_class = GiftCardFilter
+
+
+class GiftCardSummaryFilterInput(BaseInputObjectType):
+    currency = graphene.String(
+        description="Filter summary by gift card currency." + ADDED_IN_322
+    )
+    tag = graphene.String(
+        description="Filter summary by gift card tag name." + ADDED_IN_322
+    )
+    low_balance_threshold = graphene.Decimal(
+        description="Amount used to calculate the low balance count." + ADDED_IN_322
+    )
+
+    class Meta:
+        doc_category = DOC_CATEGORY_GIFT_CARDS
+
+
+def filter_gift_cards_for_summary(qs, filter_data):
+    if not filter_data:
+        return qs
+
+    currency = filter_data.get("currency")
+    tag = filter_data.get("tag")
+
+    if currency:
+        qs = qs.filter(currency=currency)
+    if tag:
+        qs = qs.filter(tags__name__icontains=tag)
+
+    return qs
 
 
 def filter_events_by_type(events: list[models.GiftCardEvent], type_value: str):
